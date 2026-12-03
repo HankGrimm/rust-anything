@@ -163,6 +163,70 @@ fn every_command_the_skill_names_exists() {
 }
 
 #[test]
+fn english_website_llms_txt_and_what_is_page_name_all_languages() {
+    let llms = include_str!("../website/routes/llms.txt.ts");
+    let page = include_str!(
+        "../website/pages/en/docs/introduction/what-is-rust-anything.md"
+    );
+    assert!(
+        !llms.contains("preview"),
+        "llms.txt still says preview"
+    );
+    assert!(
+        !page.contains("preview"),
+        "what-is page still says preview"
+    );
+    let summary = llms
+        .lines()
+        .find(|l| l.starts_with('>'))
+        .expect("llms.txt has a summary line");
+    assert!(
+        summary.contains("Verified") && summary.contains("Tested"),
+        "{summary}"
+    );
+    let agents = page
+        .lines()
+        .find(|l| l.contains("coding agent"))
+        .expect("what-is page names coding agents");
+    assert!(
+        agents.contains("OpenCode"),
+        "{agents}"
+    );
+    let tokens = |text: &str| -> std::collections::BTreeSet<&str> {
+        text.split(|ch: char| !(ch.is_alphanumeric() || ch == '#'))
+            .filter(|t| !t.is_empty())
+            .collect()
+    };
+    let summary_tokens = tokens(summary);
+    let lead = page
+        .split_once("<p class=\"lead\">")
+        .and_then(|(_, rest)| rest.split_once("</p>"))
+        .map(|(inner, _)| inner)
+        .expect("what-is page has a lead");
+    let lead_tokens = tokens(lead);
+    for name in [
+        "TypeScript",
+        "JavaScript",
+        "Python",
+        "Go",
+        "Ruby",
+        "Java",
+        "C",
+        "C#",
+        "PHP",
+        "Kotlin",
+        "PowerShell",
+        "Swift",
+    ] {
+        assert!(
+            summary_tokens.contains(name),
+            "llms.txt summary missing {name}"
+        );
+        assert!(lead_tokens.contains(name), "what-is lead missing {name}");
+    }
+}
+
+#[test]
 fn links_between_skill_files_resolve() {
     let mut broken = Vec::new();
     for (file, text) in skill_files() {

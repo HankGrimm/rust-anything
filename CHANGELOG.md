@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `llms.txt` and the English what-is page name all eleven languages the way the README table does (eight Verified, Kotlin, PowerShell and Swift Tested), drop the leftover "preview" label, and the what-is page names OpenCode with the other agents (#1266).
 - The Claude directory copy of the plugin (`directory/`) no longer tells Claude to add the local MCP
   server (`rust-anything mcp`, `rust-anything setup`), which the directory refuses for plugins
   that are not from a Verified organization. It uses the CLI only; the plugin in `plugin/` keeps
